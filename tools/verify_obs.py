@@ -88,7 +88,7 @@ async def inspect(port, pw, name, prev, out, vscenes=None):
                 report["media"][i["inputName"]] = {"exists": os.path.exists(f)}
         tr = await ws.req("GetCurrentSceneTransition")
         report["transition"] = {"name": tr["transitionName"], "kind": tr["transitionKind"],
-                                "file_exists": os.path.exists(tr["transitionSettings"].get("path", ""))}
+                                "file_exists": os.path.exists((tr.get("transitionSettings") or {}).get("path", ""))}  # non-stinger transitions have no settings
         for s in scenes:
             await ws.req("SetCurrentProgramScene", {"sceneName": s})
         for s in scenes:
