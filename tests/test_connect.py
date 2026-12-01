@@ -7,6 +7,7 @@ import glob, json, os, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
+sys.path.insert(0, ROOT)
 FAKE_URL = "https://example.invalid/alert-box/v3/FAKE0token0123456789"
 def wj(path, obj):
     with open(path, "w", encoding="utf-8") as f: json.dump(obj, f)
@@ -96,6 +97,10 @@ class Connect(unittest.TestCase):
         for k in ("pos", "scale", "align", "bounds_type", "bounds", "pos_rel"):
             self.assertEqual(kept.get(k), self.kit_item.get(k), k)
         self.assertTrue(kept["visible"])
+        from kit import tracks                                              # audio split into the stem tracks
+        self.assertEqual(S["Alert Box"]["mixers"], tracks.FX)
+        self.assertEqual(S["Webcam"]["mixers"], tracks.VOICE)
+        self.assertEqual(tracks.leaks(out), [])
 
     def test_rename_and_transitions(self):
         intro = os.path.join(self.tmp, "intro.webm"); wt(intro, "not really a video")

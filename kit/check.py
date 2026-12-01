@@ -1,6 +1,8 @@
 """Safety and integrity checks on a built kit. Any problem -> list of messages."""
 import json, os, re, zipfile
 
+from . import tracks
+
 URL = re.compile(r"https?://", re.I)
 # 20+ chars mixing letters and digits, outside UUIDs (keys, stream tokens, widget ids)
 TOKENISH = re.compile(r"(?<![0-9a-f-])(?=[A-Za-z0-9_]*\d)(?=[A-Za-z0-9_]*[A-Za-z])[A-Za-z0-9_]{20,}(?![0-9a-f-])")
@@ -55,6 +57,7 @@ def check_obs(coll, root_dir, extra_forbidden=()):
     for sc in coll["scene_order"]:
         if sc["name"] not in names:
             bad.append(f"scene_order: {sc['name']} missing")
+    bad += [f"{n}: audio on every track (would bleed into the isolated stems, see kit/tracks.py)" for n in tracks.leaks(coll)]
     return bad
 
 SVG_NS = re.compile(r"https?://www\.w3\.org/[\w/.]*")

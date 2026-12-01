@@ -6,7 +6,7 @@ string that starts with ./ into an absolute path next to the imported JSON
 """
 import uuid
 
-from . import layout
+from . import layout, tracks
 from .brand import obs_color
 
 ALIGN_TOP_LEFT, ALIGN_CENTER = 5, 0
@@ -20,7 +20,7 @@ def _uuid(brand_slug, name):
 def _source(b, name, sid, settings, audio=False, vid=None):
     return {
         "name": name, "uuid": _uuid(b.slug, name), "id": sid, "versioned_id": vid or sid,
-        "settings": settings, "mixers": 255 if audio else 0, "sync": 0, "flags": 0, "volume": 1.0,
+        "settings": settings, "mixers": (tracks.role(sid, name, settings) or 0) if audio else 0, "sync": 0, "flags": 0, "volume": 1.0,
         "balance": 0.5, "enabled": True, "muted": False, "push-to-mute": False, "push-to-mute-delay": 0,
         "push-to-talk": False, "push-to-talk-delay": 0, "hotkeys": {}, "deinterlace_mode": 0,
         "deinterlace_field_order": 0, "monitoring_type": 0, "private_settings": {}, "filters": [],

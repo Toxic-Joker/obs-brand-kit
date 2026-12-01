@@ -49,6 +49,9 @@ If baked art (cam-frame tag, lower third) shows a handle that isn't yours, build
   `global_audio` only when it's a real device (`wasapi_*`), not a plugin wrapper.
 - **Camera:** `"mirror": true` when your collection mirrored it (negative x scale). A camera's own mic also
   feeds the mixer (`dshow_input` with `audio_output_mode` 0): mute it with `"set": {"muted": true}` unless you use it.
+- **Audio tracks:** sources copied from your collection keep their tracks. Any still on every track
+  (OBS default) get their role's tracks from `kit/tracks.py` (voice 3, game/content 4, music 5, alerts/SFX 6;
+  1 stream, 2 VOD without music); `obs_connect.py` prints which ones it set.
 - **Capture card / game** takes the kit's `Game Capture` slot (`"box"` = the full canvas).
 - **Widget size:** a browser source renders text at its own pixel size, so set `settings.width/height`
   so that slot size ÷ browser size ≈ the scale your collection used (a chat shown at ~0.5 scale in a

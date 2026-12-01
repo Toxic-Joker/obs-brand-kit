@@ -37,6 +37,8 @@ REGISTRY = os.path.join(APPDATA, "obs-studio", "obs-connect-tools.json")
 MAIN_CANVAS = "6c69626f-6273-4c00-9d88-c5136d61696e"
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NS = uuid.UUID("6f1d3c52-1b0e-4c55-9a51-c10dbe77a11e")
+sys.path.insert(0, REPO)
+from kit import tracks  # noqa: E402
 
 def find_collection(ref, base):
     p = ref if os.path.isabs(ref) else os.path.join(base, ref)
@@ -181,6 +183,11 @@ def main():
             if sn not in names: sys.exit(f"transitions.override: {sn!r} is not one of the plan's scenes")
             names[sn].setdefault("private_settings", {}).update(
                 {"transition": tr["name"], "transition_duration": int(tr.get("duration_ms", 300))})
+
+    # split audio into the stem tracks (kit/tracks.py); sources the streamer already split stay as they are
+    routed = [s["name"] for s in list(srcs.values()) + [out[k] for k in out if k.startswith(("DesktopAudioDevice", "AuxAudioDevice"))]
+              if tracks.route(s)]
+    if routed: print("audio tracks set for: " + ", ".join(routed))
 
     main_scenes = [b["name"] for b, _, v in scenes if not v]
     out["current_scene"] = out["current_program_scene"] = main_scenes[0]
