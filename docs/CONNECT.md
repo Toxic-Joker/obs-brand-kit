@@ -49,6 +49,9 @@ If baked art (cam-frame tag, lower third) shows a handle that isn't yours, build
   `global_audio` only when it's a real device (`wasapi_*`), not a plugin wrapper.
 - **Camera:** `"mirror": true` when your collection mirrored it (negative x scale). A camera's own mic also
   feeds the mixer (`dshow_input` with `audio_output_mode` 0): mute it with `"set": {"muted": true}` unless you use it.
+- **Audio tracks:** sources copied from your collection keep their tracks. Any still on every track
+  (OBS default) get their role's tracks from `kit/tracks.py` (voice 3, game/content 4, music 5, alerts/SFX 6;
+  1 stream, 2 VOD without music); `obs_connect.py` prints which ones it set.
 - **Capture card / game** takes the kit's `Game Capture` slot (`"box"` = the full canvas).
 - **Widget size:** a browser source renders text at its own pixel size, so set `settings.width/height`
   so that slot size ÷ browser size ≈ the scale your collection used (a chat shown at ~0.5 scale in a
@@ -56,6 +59,14 @@ If baked art (cam-frame tag, lower third) shows a handle that isn't yours, build
 - **Placement keys:** `x`, `y`, `s` (scale), `box` `[w, h]` (scale into it), `fill` (crop to fill the
   box), `crop`, `mirror`, `hidden`. `{"kit": true}` keeps the kit's own placement (alignment and all),
   the way to keep the kit's backgrounds, panels, frames and socials. Vertical `(V)` scenes use the 1080×1920 canvas.
+- **Scene names:** `scenes` keys are the kit's names; `"rename": {"React": "Match React", "React (V)":
+  "Match React (V)"}` gives them your own. Rename a scene and its `(V)` twin together; the link between
+  them follows.
+- **Extra transitions:** `"transitions": [{"name": "Intro Stinger", "file": "intro.webm", "point_ms": 350,
+  "override": ["Match React"]}]` adds a stinger to OBS's transition list (the file is copied into the
+  plan's `assets`). `override` makes those scenes use it whenever OBS switches to them; change or clear
+  it in OBS with right-click on the scene › Transition Override. Horizontal canvas only (Aitum keeps its
+  own transition list).
 - **Expected blanks** in screenshots: widgets that wait for a helper app (Streamer.bot, a now-playing
   bridge) and `localhost` pages whose app isn't running.
 

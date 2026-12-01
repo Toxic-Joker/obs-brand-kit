@@ -44,7 +44,56 @@
   "layout": {
     "just_chatting": "fullcam",
     "chat": "floating",
-    "chat_on_screens": true
+    "chat_on_screens": true,
+    "_comment": "positions measured from the reference screenshots (1920x1080 canvas)",
+    "sources": {
+      "Chat Box":  {"w": 456, "h": 600},
+      "Sub Goal":  {"w": 200, "h": 135},
+      "Bits Goal": {"w": 200, "h": 135}
+    },
+    "scenes": {
+      "Starting Soon": {
+        "Chat Box": {"x": 1205, "y": 325, "w": 456, "h": 600},
+        "Socials Row": {"visible": false},
+        "Topic (edit me)": {"visible": false}
+      },
+      "Be Right Back": {
+        "Chat Box": {"x": 1205, "y": 325, "w": 456, "h": 600},
+        "Socials Row": {"visible": false}
+      },
+      "Ending": {
+        "Chat Box": {"x": 1205, "y": 325, "w": 456, "h": 600},
+        "Socials Row": {"visible": false}
+      },
+      "Just Chatting": {
+        "Chat Box": {"x": 1378, "y": 308, "w": 388, "h": 510},
+        "Sticker": {"x": 62, "y": 492, "w": 212, "h": 254},
+        "Tip Goal": {"x": 53, "y": 740, "w": 400, "h": 48},
+        "Bits Goal": {"x": 58, "y": 810, "w": 200, "h": 135, "visible": true},
+        "Sub Goal": {"x": 300, "y": 810, "w": 200, "h": 135},
+        "Counter (edit me)": {"x": 58, "y": 975},
+        "Socials Rotator": {"visible": false},
+        "Lower Third": {"visible": false}
+      },
+      "Gameplay": {
+        "Webcam": {"x": 1525, "y": 18, "w": 355, "h": 569, "fill": true, "frame": "Webcam Frame (tall)"},
+        "Counter (edit me)": {"x": 1555, "y": 636},
+        "Chat Box": {"x": 1205, "y": 325, "w": 456, "h": 600, "visible": false},
+        "Latest Label": {"visible": false},
+        "Latest Events": {"visible": false},
+        "Socials Rotator": {"visible": false}
+      },
+      "React": {
+        "Background Loop": null,
+        "Content (pick a window)": {"x": 0, "y": 0, "w": 1920, "h": 1080},
+        "Webcam": {"x": 1525, "y": 18, "w": 355, "h": 569, "fill": true, "frame": "Webcam Frame (tall)"},
+        "Counter (edit me)": {"x": 1555, "y": 636},
+        "Chat Box": null,
+        "Viewer Count": {"visible": false},
+        "Socials Rotator": {"visible": false},
+        "Brand Tag": {"visible": false}
+      }
+    }
   },
 
   "transition": {"style": "clouds"},
