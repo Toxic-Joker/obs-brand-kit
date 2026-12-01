@@ -2,7 +2,7 @@
 import argparse, json, os, shutil, sys, time
 
 from . import brand as brandmod, ec
-from .assets import ASSETS, VERTICAL_ASSETS
+from .assets import ASSETS, VERTICAL_ASSETS, OPTIONAL
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -19,10 +19,12 @@ def render(b, work, only=None):
     manifest_path = os.path.join(work.dist, "assets.json")
     manifest = json.load(open(manifest_path)) if os.path.exists(manifest_path) and only else {}
     for key, fn in ASSETS.items():
-        if only and key not in only:
+        if (key in VERTICAL_ASSETS and not b["vertical"]) or (key in OPTIONAL and not OPTIONAL[key](b)):
+            gone = manifest.pop(key, None)  # no longer wanted (also on --only runs): drop its file too
+            if gone and gone.get("kind") != "html" and os.path.exists(work.out(gone["file"])):
+                os.remove(work.out(gone["file"]))
             continue
-        if key in VERTICAL_ASSETS and not b["vertical"]:
-            manifest.pop(key, None)
+        if only and key not in only:
             continue
         t = time.time()
         manifest[key] = fn(b, work)

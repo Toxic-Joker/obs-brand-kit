@@ -39,7 +39,10 @@ def check_obs(coll, root_dir, extra_forbidden=()):
             if ".." in s or not os.path.exists(os.path.join(root_dir, s[2:])):
                 bad.append(f"obs{path}: missing file {s}")
     for s in coll["sources"]:
-        if s["id"] == "browser_source" and not s["settings"]["url"].startswith("about:blank#PASTE_YOUR_"):
+        if s["id"] == "browser_source" and s["settings"].get("is_local_file"):
+            if not s["settings"]["local_file"].startswith("./assets/") or s["settings"]["url"]:
+                bad.append(f"{s['name']}: local page must be a ./assets/ path with no URL")
+        elif s["id"] == "browser_source" and not s["settings"]["url"].startswith("about:blank#PASTE_YOUR_"):
             bad.append(f"browser source {s['name']} is not a placeholder")
         if s["id"] in ("ffmpeg_source", "image_source"):
             v = s["settings"].get("local_file") or s["settings"].get("file")
@@ -52,6 +55,26 @@ def check_obs(coll, root_dir, extra_forbidden=()):
     for sc in coll["scene_order"]:
         if sc["name"] not in names:
             bad.append(f"scene_order: {sc['name']} missing")
+    return bad
+
+SVG_NS = re.compile(r"https?://www\.w3\.org/[\w/.]*")
+
+def check_pages(root_dir, extra_forbidden=()):
+    """Bundled HTML/JS/CSS pages: no web URLs (XML namespaces aside), no local paths, no forbidden values."""
+    bad = []
+    for d, _, files in os.walk(root_dir):
+        for fn in files:
+            if not fn.lower().endswith((".html", ".htm", ".js", ".css")):
+                continue
+            p = os.path.join(d, fn); text = SVG_NS.sub("", open(p, encoding="utf-8").read())
+            rel = os.path.relpath(p, root_dir)
+            if URL.search(text):
+                bad.append(f"{rel}: web URL {URL.search(text).group(0)}…")
+            if re.search(r"file:///|[A-Za-z]:\\\\|\\Users\\|/Users/", text):
+                bad.append(f"{rel}: local path")
+            for f in extra_forbidden:
+                if f and f.lower() in text.lower():
+                    bad.append(f"{rel}: contains forbidden value")
     return bad
 
 def check_overlay(path, extra_forbidden=()):

@@ -56,6 +56,14 @@ If baked art (cam-frame tag, lower third) shows a handle that isn't yours, build
 - **Placement keys:** `x`, `y`, `s` (scale), `box` `[w, h]` (scale into it), `fill` (crop to fill the
   box), `crop`, `mirror`, `hidden`. `{"kit": true}` keeps the kit's own placement (alignment and all),
   the way to keep the kit's backgrounds, panels, frames and socials. Vertical `(V)` scenes use the 1080×1920 canvas.
+- **Scene names:** `scenes` keys are the kit's names; `"rename": {"React": "Match React", "React (V)":
+  "Match React (V)"}` gives them your own. Rename a scene and its `(V)` twin together; the link between
+  them follows.
+- **Extra transitions:** `"transitions": [{"name": "Intro Stinger", "file": "intro.webm", "point_ms": 350,
+  "override": ["Match React"]}]` adds a stinger to OBS's transition list (the file is copied into the
+  plan's `assets`). `override` makes those scenes use it whenever OBS switches to them; change or clear
+  it in OBS with right-click on the scene › Transition Override. Horizontal canvas only (Aitum keeps its
+  own transition list).
 - **Expected blanks** in screenshots: widgets that wait for a helper app (Streamer.bot, a now-playing
   bridge) and `localhost` pages whose app isn't running.
 

@@ -97,6 +97,24 @@ class Connect(unittest.TestCase):
             self.assertEqual(kept.get(k), self.kit_item.get(k), k)
         self.assertTrue(kept["visible"])
 
+    def test_rename_and_transitions(self):
+        intro = os.path.join(self.tmp, "intro.webm"); wt(intro, "not really a video")
+        new = self.cam_scene + " Renamed"
+        r = self.run_tool("obs_connect.py", self.write_plan(
+            rename={self.cam_scene: new},
+            transitions=[{"name": "Fake Intro", "file": intro, "point_ms": 350, "override": [new]}]))
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        out = rj(os.path.join(self.scenes, "Fake_Live.json"))
+        S = {s["name"]: s for s in out["sources"]}
+        self.assertIn(new, S); self.assertNotIn(self.cam_scene, S)
+        self.assertIn({"name": new}, out["scene_order"])
+        t = next(t for t in out["transitions"] if t["name"] == "Fake Intro")
+        self.assertEqual(t["settings"]["transition_point"], 350)
+        self.assertTrue(os.path.exists(t["settings"]["path"]))
+        self.assertEqual(S[new]["private_settings"]["transition"], "Fake Intro")
+        r = self.run_tool("obs_connect.py", self.write_plan(rename={"Nope": "X"}), "--replace")
+        self.assertNotEqual(r.returncode, 0)
+
     def test_refusals(self):
         r = self.run_tool("obs_connect.py", self.write_plan(file="Fake_Existing.json"), "--replace")
         self.assertIn("output = source", r.stdout + r.stderr)

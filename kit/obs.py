@@ -49,6 +49,12 @@ def _input(b, name, s, assets):
         return _source(b, name, "window_capture", {"method": 0})
     if k == "app_audio":
         return _source(b, name, "wasapi_process_output_capture", {}, audio=True)
+    if k == "html":  # the brand's own page, as a local file next to the collection
+        return _source(b, name, "browser_source", {
+            "is_local_file": True, "local_file": "./assets/" + s["file"], "url": "", "width": s["w"], "height": s["h"],
+            # screens animate constantly: stop them when hidden, restart fresh when shown
+            "fps_custom": False, "reroute_audio": False, "shutdown": True, "restart_when_active": True,
+            "css": "body { background-color: rgba(0, 0, 0, 0); margin: 0px auto; overflow: hidden; }"})
     if k == "browser":
         return _source(b, name, "browser_source", {
             "url": s["url"], "width": s["w"], "height": s["h"], "fps_custom": False,
@@ -58,7 +64,7 @@ def _input(b, name, s, assets):
     raise ValueError(k)
 
 def source_size(s):
-    if s["kind"] in ("media", "image", "browser"):
+    if s["kind"] in ("media", "image", "browser", "html"):
         return s["w"], s["h"]
     if s["kind"] == "scene":
         return layout.W, layout.H
@@ -97,7 +103,7 @@ def _item(b, it, n, srcs, canvas=(layout.W, layout.H)):
     }
 
 def vertical_stinger_name(b):
-    return f"{b.name} Stinger (V)"
+    return f"{b.label} Stinger (V)"
 
 def collection(b, assets, name, vertical=True):
     """vertical: add the 1080x1920 scenes on a canvas named "Aitum Vertical". OBS 31+ restores the
@@ -140,11 +146,11 @@ def collection(b, assets, name, vertical=True):
         "current_program_scene": layout.FIRST_SCENE,
         "DesktopAudioDevice1": desktop,
         "AuxAudioDevice1": mic,
-        "transitions": [{"name": f"{b.name} Stinger", "id": "obs_stinger_transition", "settings": {
+        "transitions": [{"name": f"{b.label} Stinger", "id": "obs_stinger_transition", "settings": {
             "path": "./assets/" + assets["stinger"]["file"], "tp_type": 0,
             "transition_point": assets["stinger"].get("point_ms", STINGER_POINT_MS), "audio_monitoring": 0, "audio_fade_style": 0,
             "track_matte_enabled": False, "preload": True}}],
-        "current_transition": f"{b.name} Stinger",
+        "current_transition": f"{b.label} Stinger",
         "transition_duration": 300,
         "quick_transitions": [],
         "saved_projectors": [],

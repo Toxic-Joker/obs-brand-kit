@@ -135,22 +135,30 @@ The zip contains `IMPORT.md`, a step-by-step guide for the streamer.
 
 | Option | Choices | What it does |
 |---|---|---|
-| `style.background` | `glow` · `sky` | dark with two soft drifting glows, or a pastel gradient with clouds and twinkling sparkles (`palette.bg` → `palette.bg2`) |
-| `style.title` | `clean` · `bubble` | crisp heading, or big rounded outlined titles in `palette.outline` |
+| `style.background` | `glow` · `sky` · `pitch` · `halftone` · `track` | dark with two soft drifting glows, a pastel gradient with clouds and twinkling sparkles (`palette.bg` → `palette.bg2`), match night: dark green gradient, floodlight streaks, triangle grids and corner slashes, or comic: dark gradient with drifting halftone dots in `palette.primary` in two corners, or race broadcast: `palette.bg` → `palette.bg2` with thin diagonal light lines (every third in `palette.primary`) gliding in and out, slanted primary bands in two corners and a small chequered-flag square |
+| `style.title` | `clean` · `bubble` · `sport` · `comic` | crisp heading, big rounded outlined titles in `palette.outline`, or heavy italic two-tone titles (last word in `palette.primary`) over a slashed rule, on the left when chat shows on the screens, or comic lettering (white, `palette.outline` stroke, hard `palette.primary` shadow) under a tilted panel holding the logo; socials move to the top of the screens |
+| `style.frame` | `round` · `angular` · `panel` | rounded panels, cut corners with a primary edge (bracketed webcam frames with a slanted `/// HANDLE` plate, a chat panel with a `CHAT` tab), or comic panels: square white webcam border with a hard primary offset shadow and a `@HANDLE` caption box |
+| `style.social_labels` | `false` · `true` | put the platform name (`YouTube :`) over each handle in the socials row, with dividers |
 | `style.frame_glow` | `true` · `false` | soft glow and a light rim around webcam frames |
 | `style.radius` / `style.stroke` | numbers | corner roundness and frame thickness |
 | `style.motion` | `calm` · `lively` | 12 s or 8 s loops, slower or quicker socials |
 | `style.screen_logo` | `true` · `false` | logo above the screen titles |
-| `layout.just_chatting` | `framed` · `fullcam` | webcam beside the chat, or filling the screen with goals on the side |
+| `layout.just_chatting` | `framed` · `fullcam` · `cozy` | webcam beside the chat, filling the screen with goals on the side, or cozy: full webcam, a square chat widget loose in the top-right corner (placed by its bottom edge, older lines run off the top), sub goal top-left, a big lettered `@HANDLE` near the bottom; lower third and socials rotator ship hidden |
 | `layout.chat` | `panel` · `floating` | chat inside a branded panel, or bubbles straight on the scene |
 | `layout.chat_on_screens` | `true` · `false` | show chat on Starting / BRB / Ending |
-| `transition` | `{"style": "panels"}` · `{"style": "clouds"}` · `{"file": "x.webm", "point_ms": 800}` | wipe, cloud roll-in, or your own transparent stinger |
+| `avatar` / `avatar_screens` | a transparent `.png` · list of screens (default `["starting"]`) | with `style.title: sport` and chat on the screens: the avatar top-left, fading into the title |
+| `layout.gameplay_cam` | `bottom_left` · `top_right` · `top_left` | where the webcam sits over the game (socials rotator goes under a top-right cam; `top_left`: a 288×384 portrait cam top-left in a `Webcam Frame (tall)`, the sub goal as a line under it, a small chat top-right; React uses the same layout over the window capture) |
+| `layout.scenes` | `{"<scene>": {"<source>": {"x", "y", "w", "h", "visible", "fill", "bounds", "frame"} \| null}}` | exact placements measured from a reference, applied over the generated layout (canvas px). An entry moves or resizes a source already in that scene, `null` removes it, a source not in the scene is added under the alerts. `"frame": "Webcam Frame (tall)"` on the `Webcam` draws that frame for exactly its `w`×`h` and puts it around it. Two sources exist only for this: `Counter (edit me)` (a hand-typed goal line in the title font) and `Sticker` (the logo drawn to fit its `w`×`h`). See `brands/cloudberry` |
+| `layout.sources` | `{"<widget>": {"w": 200, "h": 135}}` | native size of a browser widget (a round goal instead of a bar, a chat of another shape), so placing it doesn't stretch it |
+| `screens` | `{"html": "../my-screens/index.html"}` (+ optional `modes`, `vertical`) | use your own HTML page for Starting / BRB / Ending in OBS. The page and the files it references are bundled into the kit, following linked pages, scripts and styles (a router page that opens `start.html` / `end.html` brings their files along; baked copies whose name clashes with a linked page get a `screen_` prefix); Google Fonts links are replaced by the brand's font files. It must read its mode as `params.get('mode') \|\| 'start'`: one copy per screen is written with `modes` (default `start` · `break` · `end`) as its default, because OBS's Local file box can't take `?mode=`. Streamlabs uses the rendered screens. With `"vertical": {"layout": "vertical"}` the `(V)` scenes get portrait copies with those page parameters baked in too (`start_v.html` …), and the rendered vertical screens are skipped; otherwise they use the rendered ones |
+| `transition` | `{"style": "panels"}` · `{"style": "clouds"}` · `{"style": "slash"}` · `{"file": "x.webm", "point_ms": 800}` | wipe, cloud roll-in, slanted bands sweeping across, or your own transparent stinger |
 | `text.*_kicker` / `text.*_sub` | text, or `""` | small line above / below each title (empty hides it) |
+| `text.topic` | text, or `""` | the live-editable topic line on Starting Soon (default `Today: edit this line`; `""` leaves it out, e.g. when the screen page has its own) |
 | `vertical` | `true` (default) · `false` | add the 1080×1920 scenes for Aitum Vertical (portrait screens, stinger and socials column are rendered too) |
 
 Other fields: `palette` (`bg`, `surface`, `primary`, `accent`, `text`, `muted`, optional `bg2`,
 `outline`, `cloud`), `fonts` (any installed font; list free font files in `fonts.files` to ship
-them), `logo` (`.svg` or `.png`, or leave it out for a monogram), and up to 6 `socials` from
+them), `logo` (`.svg` or `.png`, or leave it out for a monogram), and up to 7 `socials` (a platform may appear twice, e.g. two TikTok accounts) from
 `twitch, youtube, x, instagram, tiktok, snapchat`.
 
 ## Importing (for the streamer)

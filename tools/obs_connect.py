@@ -20,7 +20,11 @@ Plan (paths may be absolute or relative to the plan file):
   "global_audio": {"AuxAudioDevice1": "AuxAudioDevice1"},   # copied from the source; kit's own defaults dropped
   "scenes": {                                      # every kit scene to keep, in order; items bottom -> top
     "Just Chatting": [["Webcam", {"box": [1920, 1080], "fill": true, "mirror": true}], ["[S] Alerts", {}]]
-  }
+  },
+  "rename": {"React": "Match React", "React (V)": "Match React (V)"},  # optional: new scene names (links follow)
+  "transitions": [                                 # optional: extra stingers, copied into assets, listed in OBS
+    {"name": "Intro Stinger", "file": "intro.webm", "point_ms": 350, "override": ["Match React"]}
+  ]                                                # "override": scenes that use it when switched to (editable in OBS)
 }
 Placement keys: x, y, s (scale), box [w,h] (scale into it), fill (crop to fill the box), crop [l,t,r,b],
 mirror (flip horizontally), hidden; {"kit": true} keeps the kit's own placement of that item. Scenes on the kit's vertical canvas use "vertical_canvas" (default [1080,1920]).
@@ -143,6 +147,17 @@ def main():
             it["id"] = i; its.append(it)
         b["settings"]["items"], b["settings"]["id_counter"] = its, len(its)
 
+    # optional renames: the scene, items that nest it, and the horizontal -> vertical link all follow
+    ren = P.get("rename", {})
+    for old in ren:
+        if old not in scene_uuid: sys.exit(f"rename: {old!r} is not one of the plan's scenes")
+    for b, _, _ in scenes:
+        for c in b["settings"].get("canvas", []):
+            c["scene"] = ren.get(c.get("scene"), c.get("scene"))
+        for it in b["settings"]["items"]:
+            it["name"] = ren.get(it["name"], it["name"])
+        b["name"] = ren.get(b["name"], b["name"])
+
     out = copy.deepcopy(kit)
     out["name"] = P["name"]
     out["sources"] = list(srcs.values()) + [b for b, _, _ in scenes]
@@ -150,6 +165,23 @@ def main():
     for k, frm in P.get("global_audio", {}).items():
         if frm not in src: sys.exit(f"global_audio: {frm!r} is not in the source collection")
         out[k] = copy.deepcopy(src[frm])
+    # optional extra stinger transitions (e.g. a long intro), and per-scene transition overrides
+    names = {b["name"]: b for b, _, _ in scenes}
+    for tr in P.get("transitions", []):
+        f = rp(tr["file"])
+        if not os.path.isfile(f): sys.exit(f"transitions: {f} not found")
+        shutil.copy2(f, os.path.join(assets, os.path.basename(f)))
+        base_tr = next((t for t in out.get("transitions", []) if t.get("id") == "obs_stinger_transition"), None)
+        t = copy.deepcopy(base_tr) if base_tr else {"id": "obs_stinger_transition", "settings": {}}
+        t["name"] = tr["name"]
+        t["settings"].update({"path": os.path.join(assets, os.path.basename(f)).replace("\\", "/"),
+                              "tp_type": 0, "transition_point": int(tr["point_ms"])})
+        out["transitions"] = [x for x in out.get("transitions", []) if x.get("name") != tr["name"]] + [t]
+        for sn in tr.get("override", []):  # OBS: right-click the scene > Transition Override to change it
+            if sn not in names: sys.exit(f"transitions.override: {sn!r} is not one of the plan's scenes")
+            names[sn].setdefault("private_settings", {}).update(
+                {"transition": tr["name"], "transition_duration": int(tr.get("duration_ms", 300))})
+
     main_scenes = [b["name"] for b, _, v in scenes if not v]
     out["current_scene"] = out["current_program_scene"] = main_scenes[0]
     out["scene_order"] = [{"name": n} for n in main_scenes if not n.startswith("[S]")] + \
