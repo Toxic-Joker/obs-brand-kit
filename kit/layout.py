@@ -165,7 +165,7 @@ def scenes(b, a):
         k = min(52 / row_h, 1200 / row_w); row_w, row_h = round(row_w * k), round(row_h * k)
         socials_row = item("Socials Row", (W - row_w) // 2, 4, row_w, row_h)
     else:
-        if row_w > 1600:  # 7 socials with long handles: keep the row clear of the screen's corners
+        if row_w > 1600:  # 7-8 socials with long handles: keep the row clear of the screen's corners
             k = 1600 / row_w; row_w, row_h = 1600, round(row_h * k)
             socials_row = item("Socials Row", max(48, title_x - row_w // 2), 990 - row_h // 2, row_w, row_h)
         else:

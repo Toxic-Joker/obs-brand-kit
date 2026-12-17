@@ -33,8 +33,8 @@ def load(folder):
                  f"(add an SVG to kit/logos for more)")
         if not s.get("handle"):
             fail(f"social {s['platform']} needs a handle")
-    if len(b.socials) > 7:
-        fail("keep it to 7 socials or fewer (they share one row)")
+    if len(b.socials) > 8:
+        fail("keep it to 8 socials or fewer (they share one row)")
     for k in ("bg2", "outline", "cloud", "sparkle"):
         v = b.palette.get(k)
         if v is not None and not (isinstance(v, str) and HEX.match(v)):

@@ -70,6 +70,14 @@ If baked art (cam-frame tag, lower third) shows a handle that isn't yours, build
 - **Expected blanks** in screenshots: widgets that wait for a helper app (Streamer.bot, a now-playing
   bridge) and `localhost` pages whose app isn't running.
 
+## Changing socials after the collection was hand-tuned
+
+When only the socials change (a new account, a renamed handle), don't run `obs_connect.py` again: it would undo
+edits made to the personal collection since. Re-render just the socials (`python -m kit build <brand>
+--only socials_row,socials_rotator,socials_col`), close OBS, then run
+`python tools/refit_socials.py "<personal collection .json>" "dist/<slug>/assets"`. It copies the three files over the
+ones the collection uses and fits each item into the box the old file filled (a `.before-socials` copy is kept).
+
 ## How it stays safe
 
 - Your existing collection is only read. `obs_connect.py` refuses to write over it, over any collection it

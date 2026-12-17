@@ -158,7 +158,7 @@ The zip contains `IMPORT.md`, a step-by-step guide for the streamer.
 
 Other fields: `palette` (`bg`, `surface`, `primary`, `accent`, `text`, `muted`, optional `bg2`,
 `outline`, `cloud`), `fonts` (any installed font; list free font files in `fonts.files` to ship
-them), `logo` (`.svg` or `.png`, or leave it out for a monogram), and up to 7 `socials` (a platform may appear twice, e.g. two TikTok accounts) from
+them), `logo` (`.svg` or `.png`, or leave it out for a monogram), and up to 8 `socials` (a platform may appear twice, e.g. two TikTok accounts) from
 `twitch, youtube, x, instagram, tiktok, snapchat`.
 
 ## Importing (for the streamer)
