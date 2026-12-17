@@ -29,16 +29,20 @@ def own_values():
     """brand name -> the brand's own name / handles (lower-case, no @). A kit may show its own
     handles even when the reference collection uses them; everything else stays forbidden."""
     out = {}
-    for bj in glob.glob(os.path.join(ROOT, "brands", "*", "brand.json")) + glob.glob(os.path.join(ROOT, "private", "brands", "*", "brand.json")):
+    ext = os.path.join(ROOT, "private", "external-brands.txt")  # brand folders kept in their own project, one per line
+    extra = [os.path.join(l.strip(), "brand.json") for l in open(ext, encoding="utf-8") if l.strip()] if os.path.exists(ext) else []
+    for bj in glob.glob(os.path.join(ROOT, "brands", "*", "brand.json")) + glob.glob(os.path.join(ROOT, "private", "brands", "*", "brand.json")) + [p for p in extra if os.path.exists(p)]:
         b = json.load(open(bj, encoding="utf-8"))
         vals = {b["name"], b["handle"], *(s["handle"] for s in b.get("socials", []))}
-        out[b["name"]] = {v.lower().lstrip("@") for v in vals}
+        label = f"{b['name']} {b['variant']}".strip() if b.get("variant") else b["name"]
+        out[label] = {v.lower().lstrip("@") for v in vals}
     return out
 
 def forbidden_for(path, forbidden, owners):
     """Forbidden values minus the brand's own handles; the brand is found from the file name."""
     base = os.path.basename(path)
-    own = next((v for name, v in owners.items() if base.startswith(name + " Brand Kit")), set())
+    own = next((v for name, v in sorted(owners.items(), key=lambda kv: -len(kv[0]))
+                if base.startswith(name + " Brand Kit")), set())
     return {f for f in forbidden if f.lower().lstrip("@") not in own}
 
 class KitOutput(unittest.TestCase):
@@ -63,9 +67,23 @@ class KitOutput(unittest.TestCase):
     def test_placeholders_everywhere(self):
         for p in self.colls:
             coll = json.load(open(p, encoding="utf-8"))
-            urls = [s["settings"]["url"] for s in coll["sources"] if s["id"] == "browser_source"]
+            urls = [s["settings"]["url"] for s in coll["sources"]
+                    if s["id"] == "browser_source" and not s["settings"].get("is_local_file")]
             self.assertTrue(urls)
             self.assertTrue(all(re.fullmatch(r"about:blank#PASTE_YOUR_[A-Z_]+_URL", u) for u in urls), urls)
+
+    def test_local_pages(self):
+        """A brand's own HTML screens ship as local files inside the kit: relative path, no URL, and the
+        page itself holds no web URL, local path or reference value."""
+        for p in self.colls:
+            coll = json.load(open(p, encoding="utf-8"))
+            for s in coll["sources"]:
+                st = s["settings"]
+                if s["id"] == "browser_source" and st.get("is_local_file"):
+                    self.assertTrue(st["local_file"].startswith("./assets/"), st["local_file"])
+                    self.assertEqual(st["url"], "")
+                    self.assertTrue(os.path.exists(os.path.join(os.path.dirname(p), st["local_file"][2:])))
+            self.assertEqual(check.check_pages(os.path.dirname(p), forbidden_for(p, self.forbidden, self.owners)), [], p)
 
     def test_no_reference_value_in_any_shipped_file(self):
         """Raw byte scan of every text file in the zips/overlays."""

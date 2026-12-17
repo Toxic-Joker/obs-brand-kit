@@ -52,7 +52,11 @@ class Previewer:
         self.cache = {}
 
     def canvas_size(self, scene):
-        return (1080, 1920) if scene.get("canvas_uuid") else (self.coll["resolution"]["x"], self.coll["resolution"]["y"])
+        return (1080, 1920) if self.vertical(scene) else (self.coll["resolution"]["x"], self.coll["resolution"]["y"])
+
+    def vertical(self, scene):
+        """On an extra canvas (Aitum Vertical). OBS 31 also tags main-canvas scenes with the main canvas uuid."""
+        return scene.get("canvas_uuid") in {c["info"]["uuid"] for c in self.coll.get("canvases", [])}
 
     def source_image(self, s, parent_size):
         k = s["id"]; st = s["settings"]
@@ -60,9 +64,9 @@ class Previewer:
             return self.cache[s["uuid"]]
         if k in ("ffmpeg_source", "image_source"):
             p = st.get("local_file") or st.get("file")
-            im = load_media(os.path.join(self.root, p[2:]))
+            im = load_media(p if os.path.isabs(p) else os.path.join(self.root, p[2:]))  # personal collections use absolute paths
         elif k == "browser_source":
-            im = placeholder(s["name"].upper(), st["width"], st["height"])
+            im = placeholder(s["name"].upper(), st.get("width", 800), st.get("height", 600))  # OBS default size
         elif k in STAND_IN:
             im = stand_in(*STAND_IN[k])
         elif k.startswith("text"):
@@ -78,7 +82,7 @@ class Previewer:
 
     def render(self, scene, size=None):
         W, H = size or self.canvas_size(scene)
-        out = Image.new("RGBA", (W, H), (12, 12, 14, 255) if scene.get("canvas_uuid") or size is None else (0, 0, 0, 0))
+        out = Image.new("RGBA", (W, H), (12, 12, 14, 255) if self.vertical(scene) or size is None else (0, 0, 0, 0))
         for it in scene["settings"]["items"]:
             if not it["visible"]:
                 continue
@@ -116,7 +120,7 @@ def main():
     os.makedirs(a.out, exist_ok=True)
     pv = Previewer(a.collection)
     for s in pv.coll["sources"]:
-        if s["id"] != "scene" or bool(s.get("canvas_uuid")) != (a.canvas == "vertical"):
+        if s["id"] != "scene" or pv.vertical(s) != (a.canvas == "vertical"):
             continue
         im = pv.render(s)
         p = os.path.join(a.out, "layout_" + "".join(ch if ch.isalnum() else "_" for ch in s["name"]) + ".png")

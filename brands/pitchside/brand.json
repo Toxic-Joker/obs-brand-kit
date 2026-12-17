@@ -1,0 +1,62 @@
+{
+  "name": "Pitchside",
+  "handle": "pitchsidetv",
+  "tagline": "Le foot, la manette, la commu",
+
+  "palette": {
+    "bg":      "#04110C",
+    "bg2":     "#0C3A28",
+    "surface": "#0A2219",
+    "primary": "#22F0A8",
+    "accent":  "#8DFFD4",
+    "outline": "#03251A",
+    "text":    "#FFFFFF",
+    "muted":   "#A9D6C4"
+  },
+
+  "fonts": {
+    "heading": "Barlow Condensed",
+    "heading_style": "ExtraBold Italic",
+    "body": "Inter",
+    "files": ["fonts/BarlowCondensed-ExtraBoldItalic.ttf", "fonts/OFL.txt"]
+  },
+
+  "logo": "logo.svg",
+
+  "socials": [
+    {"platform": "youtube",   "handle": "Pitchside TV"},
+    {"platform": "x",         "handle": "PitchsideTV"},
+    {"platform": "instagram", "handle": "pitchside_"},
+    {"platform": "tiktok",    "handle": "pitchsidetv"}
+  ],
+
+  "style": {
+    "radius": 18,
+    "stroke": 4,
+    "motion": "lively",
+    "background": "pitch",
+    "title": "sport",
+    "frame": "angular",
+    "frame_glow": true,
+    "social_labels": true,
+    "screen_logo": false
+  },
+
+  "layout": {
+    "just_chatting": "fullcam",
+    "chat": "panel",
+    "chat_on_screens": true,
+    "gameplay_cam": "top_right"
+  },
+
+  "transition": {"style": "slash"},
+
+  "text": {
+    "starting": "Le live va commencer",
+    "starting_sub": "",
+    "brb": "Pause rapide",
+    "brb_sub": "On revient tout de suite",
+    "ending": "Merci d'être passés",
+    "ending_sub": "À demain pour le prochain live"
+  }
+}

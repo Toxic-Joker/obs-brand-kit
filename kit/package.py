@@ -6,7 +6,7 @@ from . import obs, streamlabs, check
 GUIDE = os.path.join(os.path.dirname(__file__), "IMPORT.template.md")
 
 def build(b, work, assets):
-    coll_name = f"{b.name} Brand Kit"
+    coll_name = f"{b.label} Brand Kit"
     dist = work.dist
     json_name = f"{coll_name}.json"
     coll = obs.collection(b, assets, coll_name)
@@ -67,7 +67,7 @@ def build(b, work, assets):
                 p = os.path.join(root, fn)
                 z.write(p, os.path.join(coll_name, os.path.relpath(p, dist)))
 
-    problems = check.check_obs(coll, dist) + check.check_overlay(overlay)
+    problems = check.check_obs(coll, dist) + check.check_overlay(overlay) + check.check_pages(dist)
     if has_vertical:
         problems += check.check_obs(h_coll, dist)
     print(f"\nOBS collection : {os.path.join(dist, json_name)}"

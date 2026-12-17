@@ -7,6 +7,7 @@ import glob, json, os, shutil, subprocess, sys, tempfile, unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, "tools")
+sys.path.insert(0, ROOT)
 FAKE_URL = "https://example.invalid/alert-box/v3/FAKE0token0123456789"
 def wj(path, obj):
     with open(path, "w", encoding="utf-8") as f: json.dump(obj, f)
@@ -96,6 +97,28 @@ class Connect(unittest.TestCase):
         for k in ("pos", "scale", "align", "bounds_type", "bounds", "pos_rel"):
             self.assertEqual(kept.get(k), self.kit_item.get(k), k)
         self.assertTrue(kept["visible"])
+        from kit import tracks                                              # audio split into the stem tracks
+        self.assertEqual(S["Alert Box"]["mixers"], tracks.FX)
+        self.assertEqual(S["Webcam"]["mixers"], tracks.VOICE)
+        self.assertEqual(tracks.leaks(out), [])
+
+    def test_rename_and_transitions(self):
+        intro = os.path.join(self.tmp, "intro.webm"); wt(intro, "not really a video")
+        new = self.cam_scene + " Renamed"
+        r = self.run_tool("obs_connect.py", self.write_plan(
+            rename={self.cam_scene: new},
+            transitions=[{"name": "Fake Intro", "file": intro, "point_ms": 350, "override": [new]}]))
+        self.assertEqual(r.returncode, 0, r.stderr + r.stdout)
+        out = rj(os.path.join(self.scenes, "Fake_Live.json"))
+        S = {s["name"]: s for s in out["sources"]}
+        self.assertIn(new, S); self.assertNotIn(self.cam_scene, S)
+        self.assertIn({"name": new}, out["scene_order"])
+        t = next(t for t in out["transitions"] if t["name"] == "Fake Intro")
+        self.assertEqual(t["settings"]["transition_point"], 350)
+        self.assertTrue(os.path.exists(t["settings"]["path"]))
+        self.assertEqual(S[new]["private_settings"]["transition"], "Fake Intro")
+        r = self.run_tool("obs_connect.py", self.write_plan(rename={"Nope": "X"}), "--replace")
+        self.assertNotEqual(r.returncode, 0)
 
     def test_refusals(self):
         r = self.run_tool("obs_connect.py", self.write_plan(file="Fake_Existing.json"), "--replace")

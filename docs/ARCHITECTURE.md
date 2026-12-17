@@ -93,6 +93,9 @@ source per scene item (no sharing), and shares webcam and widgets. Switch back w
 - **Nested shared scenes** (`◇ Webcam`, `◇ Alerts`, `◇ Socials`, `◇ Chat`) instead of Tokyo
   Nights' per-scene duplicates: paste a URL once, it updates everywhere. Alt: duplicates (rejected).
 - **Global audio devices** (Desktop/Mic set to "default") instead of per-scene mic sources. Portable.
+- **Audio tracks split by role** (`kit/tracks.py`): 1 stream (all), 2 VOD/YouTube (all but music),
+  3 voice, 4 game/content, 5 music, 6 alerts + sound effects, so recordings can be remixed per stem.
+  `check.py` fails a collection with an audio source on every track. Alt: OBS default 255 (rejected: no stems).
 - **WebM VP9 alpha** over ProRes 4444: ~20× smaller, OBS decodes it fine.
 - **about:blank placeholders** over fake `https://PASTE…` hosts: no Chromium error page on stream.
 - **Text baked into rendered assets**, OBS text sources only where the streamer edits live

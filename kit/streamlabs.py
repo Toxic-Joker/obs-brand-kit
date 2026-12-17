@@ -22,6 +22,8 @@ def _id(slug, *parts):
 
 def content(b, s, assets, scene_ids, name):
     k = s["kind"]
+    if k == "html":  # no local-page node in Streamlabs: use the rendered loop for the same screen
+        s = {"kind": "media", "asset": s["fallback"], "loop": True, "clear_end": False}; k = "media"
     if k == "media":
         return node("VideoNode", 1, filename=assets[s["asset"]]["file"], settings={
             "is_local_file": True, "local_file": "", "looping": s["loop"], "restart_on_activate": True,
@@ -96,5 +98,7 @@ def write(b, assets, assets_dir, out_path):
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("config.json", json.dumps(root, indent=2))
         for a in assets.values():
+            if a.get("kind") == "html":
+                continue
             z.write(os.path.join(assets_dir, a["file"]), a["file"])
     return dropped
